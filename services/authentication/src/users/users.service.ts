@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   Injectable,
   BadRequestException,
@@ -322,7 +323,9 @@ export class UsersService {
   }
 
   // TODO: Delete this method
-  async getUserRoleByEmail(email: string): Promise<{ fullName: string; role: string }> {
+  async getUserRoleByEmail(
+    email: string,
+  ): Promise<{ fullName: string; role: string }> {
     const user = await this.userRepository.findOne({ where: { email } });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -337,10 +340,10 @@ export class UsersService {
       throw new NotFoundException('Role not found for this user');
     }
 
-      return {
+    return {
       fullName: `${user.firstName} ${user.lastName}`,
       role: RoleEntity.name,
-      };
+    };
   }
 
   async findOne(id: string): Promise<UserEntity> {

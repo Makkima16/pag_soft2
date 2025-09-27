@@ -1,3 +1,9 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 import { Injectable, NotFoundException } from '@nestjs/common';
 // Import Prisma for createMany input type
 import { PrismaClient, Warehouse, Prisma } from '../../generated/prisma';

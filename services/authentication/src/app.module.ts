@@ -52,11 +52,7 @@ import { PermissionEntity } from './permissions/entity/permission.entity';
         type: 'mongodb',
         url: configService.get<string>('MONGODB_URI'),
         synchronize: configService.get<string>('NODE_ENV') === 'development',
-        entities: [
-          UserEntity,
-          RoleEntity,
-          PermissionEntity,
-        ],
+        entities: [UserEntity, RoleEntity, PermissionEntity],
       }),
     }),
     CacheModule.register({

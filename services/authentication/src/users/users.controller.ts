@@ -177,14 +177,16 @@ export class UsersController {
     };
   }
 
-@Post('details') 
-@HttpCode(HttpStatus.OK)
-@ApiResponse({ status: 200, description: 'User full name and role returned successfully' })
-@ApiResponse({ status: 404, description: 'User or role not found' })
-async getUserDetails(@Body() body: { email: string }) { 
-  
-  const userData = await this.usersService.getUserRoleByEmail(body.email);
+  @Post('details')
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({
+    status: 200,
+    description: 'User full name and role returned successfully',
+  })
+  @ApiResponse({ status: 404, description: 'User or role not found' })
+  async getUserDetails(@Body() body: { email: string }) {
+    const userData = await this.usersService.getUserRoleByEmail(body.email);
 
-  return userData;
-}
+    return userData;
+  }
 }

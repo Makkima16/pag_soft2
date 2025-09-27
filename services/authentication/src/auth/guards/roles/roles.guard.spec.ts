@@ -39,7 +39,7 @@ describe('RolesGuard', () => {
     mockRolePermissionService = {};
     guard = new RolesGuard(
       mockReflector as unknown as Reflector,
-      mockRolePermissionService as RolePermissionService,
+      mockRolePermissionService,
     );
   });
 
