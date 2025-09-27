@@ -1,0 +1,23 @@
+config:
+  target: 'http://localhost:3000'
+  phases:
+    - duration: 60
+      arrivalCount: 1000
+      name: 'Warm up phase'
+
+    - duration: 300
+      arrivalRate: 0
+      maxVusers: 1000
+      name: 'Sustain 1000 concurrent users'
+
+  defaults:
+    headers:
+      X-Load-Test: 'artillery-test'
+
+scenarios:
+  - name: 'Check API Health'
+    flow:
+      - get:
+          url: '/'
+
+      - think: 0.1

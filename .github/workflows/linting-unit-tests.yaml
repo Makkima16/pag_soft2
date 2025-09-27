@@ -1,0 +1,51 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  lint_and_test:
+    name: Lint & Test - ${{ matrix.service-name }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service-name: authentication
+            service-path: ./services/authentication
+            node-version: 22.x
+          - service-name: inventory
+            service-path: ./services/inventory
+            node-version: 22.x
+          - service-name: dashboard
+            service-path: ./dashboard
+            node-version: 22.x
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+          cache-dependency-path: ${{ matrix.service-path }}/package-lock.json
+
+      - name: Install Dependencies in ${{ matrix.service-name }}
+        working-directory: ${{ matrix.service-path }}
+        run: npm ci
+
+      - name: Run Linter for ${{ matrix.service-name }}
+        working-directory: ${{ matrix.service-path }}
+        run: npm run lint
+
+      - name: Build ${{ matrix.service-name }}
+        if: matrix.service-name == 'dashboard'
+        working-directory: ${{ matrix.service-path }}
+        run: npm run build

@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+	:root {
+		--dt-color-primary: 59, 130, 246;
+		--dt-color-primary-light: 59, 130, 246, 0.3;
+		--dt-color-background: 247 248 249;
+		--dt-color-background-darker: 255 255 255;
+		--dt-color-background-inner: 255 255 255;
+		--dt-color-text-title: 0 0 0;
+		--dt-color-text-low-opacity: 152 152 152;
+		--dt-color-border-low-opacity: 194 194 194;
+	}
+
+	html.dark {
+		--dt-color-background: 16 20 30;
+		--dt-color-background-darker: 3 7 18;
+		--dt-color-background-inner: 28 32 41;
+		--dt-color-text-title: 255 255 255;
+		--dt-color-text-low-opacity: 238 238 238;
+		--dt-color-border-low-opacity: 185 185 185;
+	}
+}
+
+@utility dt-bg-primary {
+	@apply bg-[rgb(var(--dt-color-primary))];
+}
+
+@utility dt-bg-primary-light {
+	@apply bg-[rgba(var(--dt-color-primary-light))];
+}
+
+@utility dt-bg-background {
+	@apply bg-[rgb(var(--dt-color-background))];
+}
+
+@utility dt-bg-background-darker {
+	@apply bg-[rgb(var(--dt-color-background-darker))];
+}
+
+@utility dt-bg-background-inner {
+	@apply bg-[rgb(var(--dt-color-background-inner))];
+}
+
+@utility dt-text-primary {
+	@apply text-[rgb(var(--dt-color-primary))];
+}
+
+@utility dt-text-title {
+	@apply text-[rgb(var(--dt-color-text-title))];
+}
+
+@utility dt-text-low-opacity {
+	@apply text-[rgb(var(--dt-color-text-low-opacity))];
+}
+
+@utility dt-border-primary {
+	@apply border-[rgb(var(--dt-color-primary))];
+}
+
+@utility dt-border-low-opacity {
+	@apply border-[rgb(var(--dt-color-border-low-opacity))];
+}
+
+@theme {
+	--font-sans: var(--font-neue-montreal), ui-sans-serif, system-ui;
+	--font-heading: var(--font-roobert), ui-serif, Georgia;
+}
+
+body {
+	@apply transition-colors duration-300 ease-in-out;
+	font-family: var(--font-sans);
+	background-color: rgb(var(--dt-color-background));
+	color: rgb(var(--dt-color-text-title));
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-heading);
+}

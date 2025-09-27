@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id                String             @id @default(cuid())
+  date              DateTime
+  status            String
+  orderLocation     String?            @map("order_location")
+  code              String?            @unique
+  dealerId          String? // Added dealerId
+  customerEmail     String?            @map("customer_email") // Added customerEmail
+  orderDetails      OrderDetail[]
+  dealerAssignments DealerAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderDetail {
+  id           String @id @default(cuid())
+  orderId      String @map("id_order")
+  productId    String @map("id_product")
+  amount       Int
+  unitaryPrice Float  @map("unitary_price")
+  order        Order  @relation(fields: [orderId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DealerAssignment {
+  id       String   @id @default(cuid())
+  orderId  String   @map("id_order")
+  dealerId String   @map("id_dealer")
+  date     DateTime
+  status   String
+  order    Order    @relation(fields: [orderId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

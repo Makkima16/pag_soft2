@@ -1,0 +1,153 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Provider {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  telephone String
+  purchases Purchase[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+model Purchase {
+  id              String           @id @default(cuid())
+  providerId      String           @map("provider_id")
+  purchaseDate    DateTime         @map("purchase_date")
+  unitaryPrice    Decimal          @map("unitary_price")
+  provider        Provider         @relation(fields: [providerId], references: [id])
+  purchaseDetails PurchaseDetail[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PurchaseDetail {
+  id             String   @id @default(cuid())
+  purchaseId     String   @map("purchase_id")
+  productId      String   @map("product_id")
+  amount         Int
+  repositionDate DateTime @map("reposition_date")
+  product        Product  @relation(fields: [productId], references: [id])
+  purchase       Purchase @relation(fields: [purchaseId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Product {
+  id              String            @id @default(cuid())
+  name            String
+  description     String?
+  currentStock    Int               @map("current_stock")
+  umbralStock     Int               @map("umbral_stock")
+  categoryId      String            @map("category_id")
+  sku             String            @unique
+  barCode         String            @unique @map("bar_code")
+  weight          Float
+  dimensions      String
+  fragile         Boolean           @default(false)
+  refrigeration   Boolean           @default(false)
+  status          ProductStatus     @default(ACTIVE)
+  expirationDate  DateTime?         @map("expiration_date")
+  reorderLevel    Int?              @map("reorder_level")
+  price           Decimal           @db.Decimal(15, 2)
+  category        Category          @relation(fields: [categoryId], references: [id])
+  purchaseDetails PurchaseDetail[]
+  warehouses      Warehouse[]
+  movements       ProductMovement[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  name     String
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum WarehouseStatus {
+  ACTIVE
+  INACTIVE
+  MAINTENANCE
+}
+
+model Warehouse {
+  id         String          @id @default(cuid())
+  name       String
+  address    String
+  cityId     String          @map("city_id")
+  managerId  String          @map("manager_id")
+  capacityM2 Float           @map("capacity_m2")
+  status     WarehouseStatus @default(ACTIVE)
+  lat        Float
+  long       Float
+  city       City            @relation(fields: [cityId], references: [id])
+  products   Product[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+model City {
+  id           String      @id @default(cuid())
+  name         String
+  departmentId String      @map("department_id")
+  zipCodes     String[]    @map("zip_codes")
+  departments  Department  @relation(fields: [departmentId], references: [id])
+  warehouses   Warehouse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+model Department {
+  id     String @id @default(cuid())
+  name   String
+  cities City[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+enum ProductMovementType {
+  ENTRADA
+  SALIDA
+}
+
+model ProductMovement {
+  id           String              @id @default(cuid()) @map("id_movement")
+  productId    String              @map("id_product")
+  date         DateTime
+  type         ProductMovementType
+  amount       Int
+  observations String?
+  product      Product             @relation(fields: [productId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}

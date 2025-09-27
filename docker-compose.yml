@@ -1,0 +1,170 @@
+services:
+  authentication:
+    container_name: authentication_service_development
+    build:
+      context: ./services/authentication
+      dockerfile: Dockerfile
+    networks:
+      - dashroute_network
+    environment:
+      - PORT=${AUTH_PORT}
+      - NODE_ENV=${NODE_ENV}
+      - MONGODB_URI=${AUTH_MONGODB_URI}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - JWT_SECRET=${AUTH_JWT_SECRET}
+      - JWT_EXPIRES_IN=${AUTH_JWT_EXPIRES_IN}
+      - SENTRY_DSN=${AUTH_SENTRY_DSN}
+      - NOTIFICATIONS_SERVICE_API_URL=http://notifications:${NOTIFICATIONS_PORT}/api/v1
+    volumes:
+      - ./services/authentication:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - '3000:3000'
+    depends_on:
+      - redis
+      - notifications
+
+    command: npm run start:dev
+
+  notifications:
+    container_name: notifications_service_development
+    build:
+      context: ./services/notifications
+      dockerfile: Dockerfile
+    networks:
+      - dashroute_network
+    environment:
+      - PORT=${NOTIFICATIONS_PORT}
+      - TWILIO_ACCOUNT_SID=${NOTIFICATIONS_TWILIO_ACCOUNT_SID}
+      - TWILIO_AUTH_TOKEN=${NOTIFICATIONS_TWILIO_AUTH_TOKEN}
+      - TWILIO_PHONE_NUMBER=${NOTIFICATIONS_TWILIO_PHONE_NUMBER}
+      - GMAIL_CLIENT_ID=${GMAIL_CLIENT_ID}
+      - GMAIL_CLIENT_SECRET=${GMAIL_CLIENT_SECRET}
+      - GMAIL_REFRESH_TOKEN=${GMAIL_REFRESH_TOKEN}
+      - GMAIL_USER=${GMAIL_USER}
+      - GMAIL_PASSWORD=${GMAIL_PASSWORD}
+      - DASHBOARD_URL=${DASHBOARD_URL}
+    volumes:
+      - ./services/notifications:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - '3001:3001'
+
+    command: npm run start:dev
+
+  inventory:
+    container_name: inventory_service_development
+    build:
+      context: ./services/inventory
+      dockerfile: Dockerfile
+    networks:
+      - dashroute_network
+    environment:
+      - PORT=${INVENTORY_PORT}
+      - NODE_ENV=${NODE_ENV}
+      - SENTRY_DSN=${INVENTORY_SENTRY_DSN}
+      - DATABASE_URL=${INVENTORY_DATABASE_URL}
+    volumes:
+      - ./services/inventory:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - '3002:3002'
+    depends_on:
+      - inventory_db
+
+    command: npm run start:dev
+
+  redis:
+    container_name: redis_cache_development
+    image: redis:alpine
+    networks:
+      - dashroute_network
+    ports:
+      - '6379:6379'
+    volumes:
+      - cache:/data
+    command: redis-server --save 20 1 --loglevel warning
+
+  inventory_db:
+    container_name: inventory_db_development
+    image: postgres:latest
+    networks:
+      - dashroute_network
+    environment:
+      POSTGRES_USER: ${INVENTORY_DB_USER}
+      POSTGRES_PASSWORD: ${INVENTORY_DB_PASSWORD}
+      POSTGRES_DB: ${INVENTORY_DB_NAME}
+    ports:
+      - '${INVENTORY_POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - inventory_db_development:/var/lib/postgresql/data
+
+  orders:
+    container_name: orders_service_development
+    build:
+      context: ./services/orders
+      dockerfile: Dockerfile
+    networks:
+      - dashroute_network
+    environment:
+      - PORT=${ORDERS_PORT}
+      - NODE_ENV=${NODE_ENV}
+      - DATABASE_URL=${ORDERS_DATABASE_URL}
+    volumes:
+      - ./services/orders:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - '3003:3003'
+    depends_on:
+      - orders_db
+
+    command: npm run start:dev
+
+  orders_db:
+    container_name: orders_db_development
+    image: postgres:latest
+    networks:
+      - dashroute_network
+    environment:
+      POSTGRES_USER: ${ORDERS_DB_USER}
+      POSTGRES_PASSWORD: ${ORDERS_DB_PASSWORD}
+      POSTGRES_DB: ${ORDERS_DB_NAME}
+    ports:
+      - '${ORDERS_POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - orders_db_development:/var/lib/postgresql/data
+
+  geolocation:
+    container_name: geolocation_service_development
+    build:
+      context: ./services/geolocation
+      dockerfile: Dockerfile
+    networks:
+      - dashroute_network
+    environment:
+      - PORT=${GEOLOCATION_PORT:-3008}
+      - NODE_ENV=${NODE_ENV:-development}
+      - MONGO_URI=${GEOLOCATION_MONGO_URI}
+      - GOOGLE_MAPS_API_KEY=${GEOLOCATION_GOOGLE_MAPS_API_KEY}
+      # - SENTRY_DSN=${GEOLOCATION_SENTRY_DSN} # Descomenta si usas Sentry
+    volumes:
+      - ./services/geolocation:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - "${GEOLOCATION_PORT:-3008}:3008"
+    command: npm run start:dev
+
+  
+volumes:
+  cache:
+    driver: local
+  inventory_db_development:
+    driver: local
+  orders_db_development:
+    driver: local
+
+networks:
+  dashroute_network:
+    driver: bridge
+    name: dashroute_network
